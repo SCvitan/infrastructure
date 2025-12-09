@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Build') {
+            steps { sh 'mvn clean package -DskipTests' }
+        }
+        stage('Test') {
+            steps { sh 'mvn test' }
+        }
+        stage('Docker Build & Push') {
+            steps {
+                sh 'docker build -t your-docker-registry/task-service:latest .'
+                sh 'docker push your-docker-registry/task-service:latest'
+            }
+        }
+        stage('Deploy to OpenShift') {
+            steps {
+                sh 'oc apply -f ../k8s/task-service/deployment.yaml'
+                sh 'oc apply -f ../k8s/task-service/service.yaml'
+                sh 'oc apply -f ../k8s/task-service/route.yaml'
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: notification-service
+spec:
+  to:
+    kind: Service
+    name: notification-service
+  port:
+    targetPort: 8082
+  tls:
+    termination: edge
